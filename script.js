@@ -1,133 +1,410 @@
-// 1. 5x5 Matrix Generate Karne Ka Function
-function generateMatrix(key) {
-  key = key.toUpperCase().replace(/[^A-Z]/g, '').replace(/J/g, 'I');
-  const alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"; // J excluded
-  let seen = new Set();
-  let matrix = [];
-
-  for (let char of key + alphabet) {
-    if (!seen.has(char)) {
-      seen.add(char);
-      matrix.push(char);
-    }
+const cipherConfigs = {
+  caesar: {
+    desc: "Caesar / Shift Cipher: Shifts each alphabet letter forward or backward by a fixed numeric key (0–25).",
+    label: "Shift Value (0 - 25)",
+    placeholder: "e.g., 3",
+    defaultVal: "3",
+    hint: "Enter a number between 0 and 25.",
+    showKey: true
+  },
+  rot13: {
+    desc: "ROT13 Cipher: Special case of Caesar cipher with a fixed shift of 13. Encryption and decryption use the exact same operation.",
+    label: "Fixed Shift",
+    placeholder: "13",
+    defaultVal: "13",
+    hint: "No key needed — shift is always 13.",
+    showKey: false
+  },
+  playfair: {
+    desc: "Playfair Cipher: Encrypts digraphs (pairs of letters) using a 5×5 key matrix where I and J share a cell.",
+    label: "Secret Keyword",
+    placeholder: "e.g., MONARCHY",
+    defaultVal: "MONARCHY",
+    hint: "Letters only. Duplicate letters are automatically ignored.",
+    showKey: true
+  },
+  vigenere: {
+    desc: "Vigenère Cipher: Polyalphabetic substitution cipher that applies different Caesar shifts based on a repeating keyword.",
+    label: "Keyword",
+    placeholder: "e.g., LEMON",
+    defaultVal: "LEMON",
+    hint: "Enter alphabetic keyword (A-Z).",
+    showKey: true
+  },
+  hill: {
+    desc: "Hill Cipher (2×2): Linear algebra cipher multiplying pairs of letters by a 2×2 invertible key matrix mod 26.",
+    label: "4-Letter Key (or 4 numbers separated by spaces)",
+    placeholder: "e.g., HILL or 3 3 2 5",
+    defaultVal: "HILL",
+    hint: "Must form an invertible matrix mod 26 (e.g., HILL or 3 3 2 5).",
+    showKey: true
+  },
+  railfence: {
+    desc: "Rail Fence Cipher: Transposition cipher that writes plaintext diagonally in a zig-zag pattern across N rails.",
+    label: "Number of Rails (2 - 10)",
+    placeholder: "e.g., 3",
+    defaultVal: "3",
+    hint: "Enter number of rows/rails (minimum 2).",
+    showKey: true
+  },
+  columnar: {
+    desc: "Columnar Transposition: Writes text in rows of keyword length and reads columns in alphabetical order of the keyword.",
+    label: "Keyword",
+    placeholder: "e.g., HACK",
+    defaultVal: "HACK",
+    hint: "Enter keyword (e.g., HACK or ZEBRA).",
+    showKey: true
+  },
+  xor: {
+    desc: "XOR (Exclusive-OR) Cipher: Bitwise XOR between message characters and repeating key characters. Output is shown in Hex for Encryption; paste Hex to Decrypt.",
+    label: "XOR Secret Key",
+    placeholder: "e.g., KEY",
+    defaultVal: "KEY",
+    hint: "Any text key. Encrypt outputs Hex pairs (e.g., 03 1A); Decrypt accepts Hex pairs.",
+    showKey: true
+  },
+  vernam: {
+    desc: "Vernam Cipher (One-Time Pad): Combines plaintext letters with a random key of equal or longer length modulo 26.",
+    label: "One-Time Pad Key (Length ≥ Plaintext)",
+    placeholder: "e.g., XMCKL",
+    defaultVal: "XMCKL",
+    hint: "Key letters must be at least as long as the alphabetic plaintext.",
+    showKey: true
+  },
+  running: {
+    desc: "Book / Running Key Cipher: Uses a long passage from a book or text as a non-repeating polyalphabetic key.",
+    label: "Book Passage / Running Key Text",
+    placeholder: "e.g., ITWASTHEBESTOFTIMESITWASTHEWORSTOFTIMES",
+    defaultVal: "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG",
+    hint: "Enter a long sentence or book excerpt (must be ≥ message length).",
+    showKey: true
   }
-  return matrix; // 25 letters array
+};
+
+function updateUI() {
+  const type = document.getElementById("cipherSelect").value;
+  const cfg = cipherConfigs[type];
+  document.getElementById("cipherDesc").textContent = cfg.desc;
+  document.getElementById("keyLabel").textContent = cfg.label;
+  document.getElementById("keyInput").placeholder = cfg.placeholder;
+  document.getElementById("keyInput").value = cfg.defaultVal;
+  document.getElementById("keyHint").textContent = cfg.hint;
+  document.getElementById("keyGroup").style.display = cfg.showKey ? "block" : "none";
+  document.getElementById("outputBox").textContent = "Result will appear here...";
+  renderVisual();
 }
 
-// 2. Screen Par Live 5x5 Grid Dikhane Ka Function
-function renderMatrix() {
-  const key = document.getElementById("keyInput").value || "MONARCHY";
-  const cleanKey = new Set(key.toUpperCase().replace(/[^A-Z]/g, '').replace(/J/g, 'I'));
-  const matrix = generateMatrix(key);
-  const gridDiv = document.getElementById("matrixGrid");
-  gridDiv.innerHTML = "";
+function renderVisual() {
+  const type = document.getElementById("cipherSelect").value;
+  const key = document.getElementById("keyInput").value;
+  const visual = document.getElementById("visualSection");
+  visual.innerHTML = "";
 
-  matrix.forEach(letter => {
-    const cell = document.createElement("div");
-    cell.className = "cell" + (cleanKey.has(letter) ? " key-letter" : "");
-    cell.textContent = letter === "I" ? "I/J" : letter;
-    gridDiv.appendChild(cell);
+  if (type === "playfair") {
+    const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+    const seen = new Set();
+    const matrix = [];
+    for (let ch of cleanKey + "ABCDEFGHIKLMNOPQRSTUVWXYZ") {
+      if (!seen.has(ch)) {
+        seen.add(ch);
+        matrix.push(ch);
+      }
+    }
+    let html = "<label>Live 5×5 Key Matrix (I/J Merged)</label><div class='matrix-grid'>";
+    matrix.forEach((ch) => {
+      const isKey = cleanKey.includes(ch);
+      html += `<div class="matrix-cell ${isKey ? "key-char" : ""}">${ch === "I" ? "I/J" : ch}</div>`;
+    });
+    html += "</div>";
+    visual.innerHTML = html;
+  } else if (type === "hill") {
+    const nums = parseHillKey(key);
+    if (nums) {
+      visual.innerHTML = `<label>2×2 Key Matrix</label>
+        <table class="table-preview" style="width:140px;">
+          <tr><td>${nums[0]}</td><td>${nums[1]}</td></tr>
+          <tr><td>${nums[2]}</td><td>${nums[3]}</td></tr>
+        </table>`;
+    }
+  }
+}
+
+function mod(n, m) {
+  return ((n % m) + m) % m;
+}
+
+// 1. Caesar & ROT13
+function caesarCipher(text, shift, decrypt) {
+  const s = decrypt ? -shift : shift;
+  return text.replace(/[a-zA-Z]/g, (c) => {
+    const base = c <= "Z" ? 65 : 97;
+    return String.fromCharCode(mod(c.charCodeAt(0) - base + s, 26) + base);
   });
 }
 
-// 3. Text Ko Digraphs (Pairs) Mein Todna
-function prepareDigraphs(text, isEncrypt) {
-  text = text.toUpperCase().replace(/[^A-Z]/g, '').replace(/J/g, 'I');
-  if (!isEncrypt) {
-    let pairs = [];
-    for (let i = 0; i < text.length; i += 2) {
-      pairs.push(text.slice(i, i + 2));
+// 2. Playfair
+function playfairCipher(text, key, decrypt) {
+  const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+  const seen = new Set();
+  const grid = [];
+  for (let ch of cleanKey + "ABCDEFGHIKLMNOPQRSTUVWXYZ") {
+    if (!seen.has(ch)) {
+      seen.add(ch);
+      grid.push(ch);
     }
-    return pairs;
   }
+  const pos = (ch) => {
+    const idx = grid.indexOf(ch);
+    return [Math.floor(idx / 5), idx % 5];
+  };
+
+  let cleanText = text.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
+  if (!cleanText) return "Please enter alphabetic text.";
 
   let pairs = [];
-  let i = 0;
-  while (i < text.length) {
-    let a = text[i];
-    let b = text[i + 1];
-    if (!b) {
-      pairs.push(a + "X");
-      i += 1;
-    } else if (a === b) {
-      pairs.push(a + "X");
-      i += 1;
-    } else {
-      pairs.push(a + b);
-      i += 2;
+  if (!decrypt) {
+    let i = 0;
+    while (i < cleanText.length) {
+      let a = cleanText[i];
+      let b = cleanText[i + 1];
+      if (!b) {
+        pairs.push([a, "X"]);
+        i++;
+      } else if (a === b) {
+        pairs.push([a, "X"]);
+        i++;
+      } else {
+        pairs.push([a, b]);
+        i += 2;
+      }
+    }
+  } else {
+    if (cleanText.length % 2 !== 0) cleanText += "X";
+    for (let i = 0; i < cleanText.length; i += 2) {
+      pairs.push([cleanText[i], cleanText[i + 1]]);
     }
   }
-  return pairs;
-}
 
-// 4. Encrypt / Decrypt Main Logic
-function runCipher(mode) {
-  const key = document.getElementById("keyInput").value || "MONARCHY";
-  const text = document.getElementById("textInput").value;
-  if (!text.trim()) {
-    alert("Pehle koi text enter karein!");
-    return;
-  }
-
-  const isEncrypt = mode === "encrypt";
-  const shift = isEncrypt ? 1 : 4; // +1 for encrypt, -1 (mod 5 = +4) for decrypt
-  const matrix = generateMatrix(key);
-  const pairs = prepareDigraphs(text, isEncrypt);
-
-  document.getElementById("digraphBox").textContent = "Prepared Pairs: " + pairs.join("  ");
-
-  let result = "";
-  for (let pair of pairs) {
-    if (pair.length < 2) continue;
-    let idx1 = matrix.indexOf(pair[0]);
-    let idx2 = matrix.indexOf(pair[1]);
-
-    let r1 = Math.floor(idx1 / 5), c1 = idx1 % 5;
-    let r2 = Math.floor(idx2 / 5), c2 = idx2 % 5;
-
+  const dir = decrypt ? -1 : 1;
+  return pairs.map(([a, b]) => {
+    let [r1, c1] = pos(a);
+    let [r2, c2] = pos(b);
     if (r1 === r2) {
-      // Same Row Rule
-      result += matrix[r1 * 5 + ((c1 + shift) % 5)];
-      result += matrix[r2 * 5 + ((c2 + shift) % 5)];
+      return grid[r1 * 5 + mod(c1 + dir, 5)] + grid[r2 * 5 + mod(c2 + dir, 5)];
     } else if (c1 === c2) {
-      // Same Column Rule
-      result += matrix[((r1 + shift) % 5) * 5 + c1];
-      result += matrix[((r2 + shift) % 5) * 5 + c2];
+      return grid[mod(r1 + dir, 5) * 5 + c1] + grid[mod(r2 + dir, 5) * 5 + c2];
     } else {
-      // Rectangle Rule
-      result += matrix[r1 * 5 + c2];
-      result += matrix[r2 * 5 + c1];
+      return grid[r1 * 5 + c2] + grid[r2 * 5 + c1];
     }
-  }
-
-  document.getElementById("outputBox").textContent = (isEncrypt ? "Ciphertext: " : "Plaintext: ") + result;
+  }).join(" ");
 }
 
-// 5. Cryptanalysis: Digraph Frequency Attack Simulator
-function runFrequencyAttack() {
-  const outputText = document.getElementById("outputBox").textContent.replace(/^(Ciphertext:|Plaintext:)\s*/, '').trim();
-  if (!outputText || outputText === "Result will appear here...") {
-    document.getElementById("attackResult").textContent = "Pehle upar koi message Encrypt karein!";
-    return;
+// 3. Vigenere, Vernam & Running Key
+function polyAlphaCipher(text, key, decrypt, strictLength = false) {
+  const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "");
+  const cleanLetters = text.replace(/[^a-zA-Z]/g, "");
+  if (!cleanKey) return "Error: Key must contain letters (A-Z).";
+  if (strictLength && cleanKey.length < cleanLetters.length) {
+    return `Error: Key length (${cleanKey.length}) must be ≥ message letters (${cleanLetters.length}).`;
   }
 
-  let freq = {};
-  let totalPairs = 0;
-  for (let i = 0; i < outputText.length - 1; i += 2) {
-    let pair = outputText.slice(i, i + 2);
-    freq[pair] = (freq[pair] || 0) + 1;
-    totalPairs++;
-  }
-
-  let sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]);
-  let report = `Total Digraphs Analyzed: ${totalPairs}\nTop Frequent Ciphertext Pairs (compared against common English pairs TH, HE, IN, ER):\n\n`;
-  sorted.slice(0, 6).forEach(([pair, count]) => {
-    let pct = ((count / totalPairs) * 100).toFixed(1);
-    report += `• Pair [${pair}]: ${count} times (${pct}%)\n`;
+  let kIdx = 0;
+  return text.replace(/[a-zA-Z]/g, (c) => {
+    const base = c <= "Z" ? 65 : 97;
+    const shift = cleanKey.charCodeAt(kIdx % cleanKey.length) - 65;
+    kIdx++;
+    const s = decrypt ? -shift : shift;
+    return String.fromCharCode(mod(c.charCodeAt(0) - base + s, 26) + base);
   });
-
-  document.getElementById("attackResult").innerText = report;
 }
 
-// Page load hote hi default matrix render karein
-window.onload = renderMatrix;
+// 4. Hill Cipher (2x2)
+function parseHillKey(key) {
+  const nums = key.trim().split(/[\s,]+/).map(Number);
+  if (nums.length === 4 && nums.every((n) => !isNaN(n))) return nums.map((n) => mod(n, 26));
+  const letters = key.toUpperCase().replace(/[^A-Z]/g, "");
+  if (letters.length === 4) return [...letters].map((c) => c.charCodeAt(0) - 65);
+  return null;
+}
+
+function modInverse(a, m) {
+  a = mod(a, m);
+  for (let x = 1; x < m; x++) {
+    if ((a * x) % m === 1) return x;
+  }
+  return -1;
+}
+
+function hillCipher(text, key, decrypt) {
+  const m = parseHillKey(key);
+  if (!m) return "Error: Enter 4 letters (e.g., HILL) or 4 numbers (e.g., 3 3 2 5).";
+  const det = mod(m[0] * m[3] - m[1] * m[2], 26);
+  const detInv = modInverse(det, 26);
+  if (detInv === -1) return "Error: Key matrix is not invertible mod 26. Try 'HILL' or '3 3 2 5'.";
+
+  let mat = m;
+  if (decrypt) {
+    mat = [
+      mod(m[3] * detInv, 26),
+      mod(-m[1] * detInv, 26),
+      mod(-m[2] * detInv, 26),
+      mod(m[0] * detInv, 26)
+    ];
+  }
+
+  let clean = text.toUpperCase().replace(/[^A-Z]/g, "");
+  if (!clean) return "Please enter alphabetic text.";
+  if (clean.length % 2 !== 0) clean += "X";
+
+  let res = "";
+  for (let i = 0; i < clean.length; i += 2) {
+    const p1 = clean.charCodeAt(i) - 65;
+    const p2 = clean.charCodeAt(i + 1) - 65;
+    const c1 = mod(mat[0] * p1 + mat[1] * p2, 26);
+    const c2 = mod(mat[2] * p1 + mat[3] * p2, 26);
+    res += String.fromCharCode(c1 + 65) + String.fromCharCode(c2 + 65);
+  }
+  return res;
+}
+
+// 5. Rail Fence Cipher
+function railFenceCipher(text, rails, decrypt) {
+  if (rails < 2 || rails > 15) return "Error: Rails must be between 2 and 15.";
+  const clean = text.replace(/\s+/g, "");
+  if (!clean) return "Please enter text.";
+
+  if (!decrypt) {
+    const fence = Array.from({ length: rails }, () => []);
+    let rail = 0, dir = 1;
+    for (let ch of clean) {
+      fence[rail].push(ch);
+      rail += dir;
+      if (rail === 0 || rail === rails - 1) dir = -dir;
+    }
+    return fence.flat().join("");
+  } else {
+    const pattern = [];
+    let rail = 0, dir = 1;
+    for (let i = 0; i < clean.length; i++) {
+      pattern.push(rail);
+      rail += dir;
+      if (rail === 0 || rail === rails - 1) dir = -dir;
+    }
+    const fence = Array.from({ length: rails }, () => []);
+    let idx = 0;
+    for (let r = 0; r < rails; r++) {
+      for (let i = 0; i < clean.length; i++) {
+        if (pattern[i] === r) fence[r].push(clean[idx++]);
+      }
+    }
+    return pattern.map((r) => fence[r].shift()).join("");
+  }
+}
+
+// 6. Columnar Transposition
+function columnarCipher(text, key, decrypt) {
+  const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "");
+  if (!cleanKey) return "Error: Enter an alphabetic keyword.";
+  const cols = cleanKey.length;
+  const order = [...cleanKey]
+    .map((ch, i) => ({ ch, i }))
+    .sort((a, b) => a.ch.localeCompare(b.ch) || a.i - b.i)
+    .map((obj) => obj.i);
+
+  const clean = text.replace(/\s+/g, "");
+  if (!clean) return "Please enter text.";
+  const rows = Math.ceil(clean.length / cols);
+
+  if (!decrypt) {
+    const padded = clean.padEnd(rows * cols, "X");
+    let out = "";
+    for (let c of order) {
+      for (let r = 0; r < rows; r++) {
+        out += padded[r * cols + c];
+      }
+    }
+    return out;
+  } else {
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(""));
+    let idx = 0;
+    for (let c of order) {
+      for (let r = 0; r < rows; r++) {
+        if (idx < clean.length) grid[r][c] = clean[idx++];
+      }
+    }
+    return grid.flat().join("");
+  }
+}
+
+// 7. XOR Cipher
+function xorCipher(text, key, decrypt) {
+  if (!key) return "Error: Enter a secret key.";
+  if (!decrypt) {
+    let hex = [];
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      hex.push(code.toString(16).toUpperCase().padStart(2, "0"));
+    }
+    return hex.join(" ");
+  } else {
+    const bytes = text.trim().split(/\s+/);
+    let out = "";
+    for (let i = 0; i < bytes.length; i++) {
+      const val = parseInt(bytes[i], 16);
+      if (isNaN(val)) return "Error: For XOR decryption, paste space-separated Hex pairs (e.g., 03 1A 05).";
+      out += String.fromCharCode(val ^ key.charCodeAt(i % key.length));
+    }
+    return out;
+  }
+}
+
+function processCipher(mode) {
+  const type = document.getElementById("cipherSelect").value;
+  const key = document.getElementById("keyInput").value;
+  const text = document.getElementById("textInput").value;
+  const decrypt = mode === "decrypt";
+  let result = "";
+
+  switch (type) {
+    case "caesar":
+      result = caesarCipher(text, parseInt(key) || 0, decrypt);
+      break;
+    case "rot13":
+      result = caesarCipher(text, 13, decrypt);
+      break;
+    case "playfair":
+      result = playfairCipher(text, key, decrypt);
+      break;
+    case "vigenere":
+      result = polyAlphaCipher(text, key, decrypt, false);
+      break;
+    case "hill":
+      result = hillCipher(text, key, decrypt);
+      break;
+    case "railfence":
+      result = railFenceCipher(text, parseInt(key) || 3, decrypt);
+      break;
+    case "columnar":
+      result = columnarCipher(text, key, decrypt);
+      break;
+    case "xor":
+      result = xorCipher(text, key, decrypt);
+      break;
+    case "vernam":
+      result = polyAlphaCipher(text, key, decrypt, true);
+      break;
+    case "running":
+      result = polyAlphaCipher(text, key, decrypt, true);
+      break;
+  }
+
+  document.getElementById("outputBox").textContent = result;
+}
+
+function clearAll() {
+  document.getElementById("textInput").value = "";
+  document.getElementById("outputBox").textContent = "Result will appear here...";
+}
+
+// Initialize on page load
+updateUI();

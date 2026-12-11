@@ -1,64 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Playfair 5x5 Cipher Project</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classical Cryptography Suite — Maham Mukhtar</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="container">
+    <header>
+      <h1>Classical Cryptography Suite (10-in-1 Toolkit)</h1>
+      <p class="subtitle">Information Security Project — Substitution, Transposition & Stream Ciphers</p>
+      <p class="student-info">Submitted by: Maham Mukhtar | Roll No: 25021598-195</p>
+    </header>
 
-  <header>
-    <h1>Playfair Cipher (Classic 5×5 Matrix)</h1>
-    <p>Information Security Project — Digraph Substitution & Cryptanalysis</p>
-    <p style="color: #38bdf8; font-weight: bold;">Submitted by: Maham Mukhtar | Roll No: 25021598-195</p>
-  </header>
+    <main class="card">
+      <div class="form-group">
+        <label for="cipherSelect">1. Select Cipher Algorithm</label>
+        <select id="cipherSelect" onchange="updateUI()">
+          <optgroup label="Substitution Ciphers">
+            <option value="caesar">Caesar / Shift Cipher</option>
+            <option value="rot13">ROT13 Cipher</option>
+            <option value="playfair" selected>Playfair Cipher (5×5 Matrix)</option>
+            <option value="vigenere">Vigenère Cipher</option>
+            <option value="hill">Hill Cipher (2×2 Matrix)</option>
+          </optgroup>
+          <optgroup label="Transposition Ciphers">
+            <option value="railfence">Rail Fence Cipher</option>
+            <option value="columnar">Columnar Transposition Cipher</option>
+          </optgroup>
+          <optgroup label="Stream / Polyalphabetic & Bitwise Ciphers">
+            <option value="xor">XOR (Exclusive-OR) Cipher</option>
+            <option value="vernam">Vernam Cipher (One-Time Pad)</option>
+            <option value="running">Book / Running Key Cipher</option>
+          </optgroup>
+        </select>
+      </div>
 
-  <!-- Section 1: Interactive Tool -->
-  <section class="card">
-    <h2>1. Interactive 5×5 Playfair Tool</h2>
-    <input type="text" id="keyInput" placeholder="Enter Secret Key (e.g., MONARCHY)" oninput="renderMatrix()">
-    <textarea id="textInput" placeholder="Enter Plaintext or Ciphertext (A-Z letters only)..."></textarea>
-    
-    <div class="buttons">
-      <button onclick="runCipher('encrypt')">Encrypt</button>
-      <button onclick="runCipher('decrypt')">Decrypt</button>
-    </div>
+      <div id="cipherDesc" class="info-banner"></div>
 
-    <h3>Live 5×5 Key Matrix (I/J Merged)</h3>
-    <div id="matrixGrid" class="grid-5x5"></div>
+      <div class="form-group" id="keyGroup">
+        <label id="keyLabel" for="keyInput">Secret Key</label>
+        <input type="text" id="keyInput" placeholder="e.g., MONARCHY" oninput="renderVisual()" />
+        <small id="keyHint" class="hint"></small>
+      </div>
 
-    <h3>Digraph Pairs & Output Result:</h3>
-    <div id="digraphBox" class="output">Pairs: —</div>
-    <div id="outputBox" class="output">Result will appear here...</div>
-  </section>
+      <div class="form-group">
+        <label for="textInput">Plaintext or Ciphertext</label>
+        <textarea id="textInput" rows="3" placeholder="Enter your message here..."></textarea>
+      </div>
 
-  <!-- Section 2: Attack Simulator -->
-  <section class="card">
-    <h2>2. Cryptanalysis: Digraph Frequency Attack</h2>
-    <p>Playfair encrypts pairs of letters (600 possible digraphs). Attackers count the most frequent pairs in ciphertext and match them with common English digraphs (TH, HE, IN, ER).</p>
-    <button onclick="runFrequencyAttack()">Analyze Ciphertext Digraphs</button>
-    <div id="attackResult" class="output">Click button after encrypting a message to see frequency breakdown...</div>
-  </section>
+      <div class="btn-group">
+        <button class="btn primary" onclick="processCipher('encrypt')">Encrypt</button>
+        <button class="btn secondary" onclick="processCipher('decrypt')">Decrypt</button>
+        <button class="btn ghost" onclick="clearAll()">Clear</button>
+      </div>
 
-  <!-- Section 3: Theory & Viva Notes -->
-  <section class="grid-2">
-    <div class="card">
-      <h3>How It Works (5×5 Grid)</h3>
-      <p>1. Creates a 5×5 matrix from the keyword (merging I and J).<br>2. Splits text into pairs (digraphs), inserting 'X' between duplicate letters.<br>3. Applies Same Row (shift right), Same Column (shift down), or Rectangle (swap corners) rules.</p>
-    </div>
-    <div class="card">
-      <h3>Limitations & Drawbacks</h3>
-      <p>1. Only supports 25 letters (I/J ambiguity, no numbers).<br>2. Reversibility flaw: AB → XY means BA → YX.<br>3. A letter can never encrypt to itself.</p>
-    </div>
-    <div class="card">
-      <h3>Countermeasures</h3>
-      <p>Use Double Playfair (two grids), add random null characters/padding, or upgrade to modern block ciphers like AES-256 which hide statistical patterns.</p>
-    </div>
-    <div class="card">
-      <h3>Real-Life Applications</h3>
-      <p>Invented by Charles Wheatstone (1854) and promoted by Lord Playfair. Used heavily by British forces in WWI and Australian coastwatchers in WWII.</p>
-    </div>
-  </section>
+      <div id="visualSection" class="visual-box"></div>
+
+      <div class="output-section">
+        <label>Output Result</label>
+        <div id="outputBox" class="output-box">Result will appear here...</div>
+      </div>
+    </main>
+  </div>
 
   <script src="script.js"></script>
 </body>
