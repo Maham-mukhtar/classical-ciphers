@@ -108,32 +108,12 @@ select:focus, input:focus, textarea:focus {
   transition: 0.2s;
 }
 
-.btn.primary {
-  background-color: #0284c7;
-  color: #fff;
-}
-
-.btn.primary:hover {
-  background-color: #0369a1;
-}
-
-.btn.secondary {
-  background-color: #2563eb;
-  color: #fff;
-}
-
-.btn.secondary:hover {
-  background-color: #1d4ed8;
-}
-
-.btn.ghost {
-  background-color: #334155;
-  color: #e2e8f0;
-}
-
-.btn.ghost:hover {
-  background-color: #475569;
-}
+.btn.primary { background-color: #0284c7; color: #fff; }
+.btn.primary:hover { background-color: #0369a1; }
+.btn.secondary { background-color: #2563eb; color: #fff; }
+.btn.secondary:hover { background-color: #1d4ed8; }
+.btn.ghost { background-color: #334155; color: #e2e8f0; }
+.btn.ghost:hover { background-color: #475569; }
 
 .visual-box {
   margin-bottom: 20px;
@@ -176,11 +156,6 @@ select:focus, input:focus, textarea:focus {
   text-align: center;
 }
 
-.table-preview th {
-  background-color: #0284c7;
-  color: #fff;
-}
-
 .output-box {
   background-color: #0f172a;
   border: 1px solid #38bdf8;
@@ -191,4 +166,83 @@ select:focus, input:focus, textarea:focus {
   color: #38bdf8;
   word-break: break-all;
   min-height: 52px;
+}
+
+/* Analysis & Limitations Sections */
+.analysis-card {
+  margin-top: 22px;
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.analysis-card h3 {
+  font-size: 1.05rem;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+
+.limitation-card {
+  border-left: 4px solid #f59e0b;
+}
+
+.limitation-card h3 {
+  color: #fbbf24;
+}
+
+.limitation-card ul {
+  padding-left: 20px;
+  color: #cbd5e1;
+  font-size: 0.92rem;
+}
+
+.limitation-card li {
+  margin-bottom: 6px;
+}
+
+.small-note {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.freq-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.freq-item {
+  background-color: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 68px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.freq-char {
+  font-weight: bold;
+  color: #38bdf8;
+  font-size: 0.95rem;
+}
+
+.freq-bar-bg {
+  background-color: #334155;
+  height: 6px;
+  border-radius: 4px;
+  margin: 5px 0;
+  overflow: hidden;
+}
+
+.freq-bar-fill {
+  background-color: #0284c7;
+  height: 100%;
+}
+
+.freq-count {
+  color: #94a3b8;
+  font-size: 0.78rem;
 }

@@ -62,6 +62,19 @@
         <label>Output Result</label>
         <div id="outputBox" class="output-box">Result will appear here...</div>
       </div>
+
+      <!-- Frequency Analysis Section -->
+      <div id="freqSection" class="analysis-card" style="display: none;">
+        <h3>Letter Frequency Analysis (Cryptanalysis View)</h3>
+        <p class="small-note">Shows character distribution in the output (helps evaluate resistance against frequency attacks).</p>
+        <div id="freqBars" class="freq-container"></div>
+      </div>
+
+      <!-- Cipher Limitations Section -->
+      <div class="analysis-card limitation-card">
+        <h3>Security Limitations & Cryptanalysis Notes</h3>
+        <ul id="limitationList"></ul>
+      </div>
     </main>
   </div>
 

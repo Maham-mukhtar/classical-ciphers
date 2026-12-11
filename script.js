@@ -5,7 +5,12 @@ const cipherConfigs = {
     placeholder: "e.g., 3",
     defaultVal: "3",
     hint: "Enter a number between 0 and 25.",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Tiny Keyspace: Only 25 possible shifts exist, making Brute-Force attacks trivial in milliseconds.",
+      "Frequency Vulnerability: Preserves single-letter frequency distribution (e.g., 'E' remains the most frequent letter).",
+      "No Diffusion: Identical plaintext letters always map to the exact same ciphertext letter."
+    ]
   },
   rot13: {
     desc: "ROT13 Cipher: Special case of Caesar cipher with a fixed shift of 13. Encryption and decryption use the exact same operation.",
@@ -13,7 +18,12 @@ const cipherConfigs = {
     placeholder: "13",
     defaultVal: "13",
     hint: "No key needed — shift is always 13.",
-    showKey: false
+    showKey: false,
+    limitations: [
+      "Zero Key Secrecy: The shift is fixed at 13, so anyone who knows the algorithm can immediately decode it.",
+      "Involutory Property: Applying ROT13 twice restores the original text; provides obfuscation, not real security.",
+      "Vulnerable to Frequency Analysis: Single-letter patterns remain completely intact."
+    ]
   },
   playfair: {
     desc: "Playfair Cipher: Encrypts digraphs (pairs of letters) using a 5×5 key matrix where I and J share a cell.",
@@ -21,7 +31,12 @@ const cipherConfigs = {
     placeholder: "e.g., MONARCHY",
     defaultVal: "MONARCHY",
     hint: "Letters only. Duplicate letters are automatically ignored.",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Digraph Frequency Analysis: While single-letter frequency is flattened, 600 possible two-letter pairs (digraphs like TH, HE) can still be analyzed.",
+      "I/J Ambiguity: Merging I and J into one cell causes slight ambiguity during decryption (e.g., 'JAIL' vs 'IAIL').",
+      "Padding Artifacts: Extra 'X' characters inserted between duplicate letters distort message length and reveal structure."
+    ]
   },
   vigenere: {
     desc: "Vigenère Cipher: Polyalphabetic substitution cipher that applies different Caesar shifts based on a repeating keyword.",
@@ -29,7 +44,12 @@ const cipherConfigs = {
     placeholder: "e.g., LEMON",
     defaultVal: "LEMON",
     hint: "Enter alphabetic keyword (A-Z).",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Periodic Key Repetition: Because the keyword repeats, Kasiski Examination and Index of Coincidence can determine the key length.",
+      "Sub-Cipher Breaking: Once key length N is found, the ciphertext splits into N independent Caesar ciphers.",
+      "Known-Plaintext Attack: Knowing a small portion of plaintext directly reveals the repeating key characters."
+    ]
   },
   hill: {
     desc: "Hill Cipher (2×2): Linear algebra cipher multiplying pairs of letters by a 2×2 invertible key matrix mod 26.",
@@ -37,7 +57,12 @@ const cipherConfigs = {
     placeholder: "e.g., HILL or 3 3 2 5",
     defaultVal: "HILL",
     hint: "Must form an invertible matrix mod 26 (e.g., HILL or 3 3 2 5).",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Vulnerable to Known-Plaintext Attack: Because it is purely linear, knowing just 4 plaintext-ciphertext letter pairs lets an attacker solve for the 2×2 key matrix.",
+      "Invertibility Requirement: Not every 2×2 matrix works — its determinant must be coprime to 26 (gcd(det, 26) = 1).",
+      "No Non-Linearity: Lacks modern substitution-permutation diffusion across blocks."
+    ]
   },
   railfence: {
     desc: "Rail Fence Cipher: Transposition cipher that writes plaintext diagonally in a zig-zag pattern across N rails.",
@@ -45,7 +70,12 @@ const cipherConfigs = {
     placeholder: "e.g., 3",
     defaultVal: "3",
     hint: "Enter number of rows/rails (minimum 2).",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Extremely Small Keyspace: Number of rails cannot exceed message length, making brute-force testing effortless.",
+      "Unchanged Letter Frequencies: Transposition only reorders letters; exact letter counts match normal English.",
+      "Predictable Geometric Pattern: Anagramming and rail-period guessing quickly reconstruct the original text."
+    ]
   },
   columnar: {
     desc: "Columnar Transposition: Writes text in rows of keyword length and reads columns in alphabetical order of the keyword.",
@@ -53,7 +83,12 @@ const cipherConfigs = {
     placeholder: "e.g., HACK",
     defaultVal: "HACK",
     hint: "Enter keyword (e.g., HACK or ZEBRA).",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Preserves Single-Letter Frequency: Since characters are not substituted, vowel/consonant ratios stay identical to plaintext.",
+      "Anagramming Attacks: Cryptanalysts test column widths (factors of ciphertext length) and align high-frequency digraphs.",
+      "Padding Leakage: Trailing 'X' padding characters at the end of columns reveal the exact grid dimensions."
+    ]
   },
   xor: {
     desc: "XOR (Exclusive-OR) Cipher: Bitwise XOR between message characters and repeating key characters. Output is shown in Hex for Encryption; paste Hex to Decrypt.",
@@ -61,7 +96,12 @@ const cipherConfigs = {
     placeholder: "e.g., KEY",
     defaultVal: "KEY",
     hint: "Any text key. Encrypt outputs Hex pairs (e.g., 03 1A); Decrypt accepts Hex pairs.",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Key Reuse Vulnerability: If the same key encrypts two messages (C1 ⊕ C2 = P1 ⊕ P2), the key cancels out completely (Crib-Dragging attack).",
+      "Repeating Key Pattern: Short keys repeat periodically, allowing statistical frequency analysis at key-length intervals.",
+      "Null-Byte Leakage: XORing a key character with 0x00 exposes the raw key byte directly in the ciphertext."
+    ]
   },
   vernam: {
     desc: "Vernam Cipher (One-Time Pad): Combines plaintext letters with a random key of equal or longer length modulo 26.",
@@ -69,7 +109,12 @@ const cipherConfigs = {
     placeholder: "e.g., XMCKL",
     defaultVal: "XMCKL",
     hint: "Key letters must be at least as long as the alphabetic plaintext.",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Key Distribution Problem: The secret key must be as long as the message and shared securely beforehand.",
+      "Strict One-Time Use Rule: Reusing a pad even once completely destroys its Perfect Secrecy.",
+      "True Randomness Required: If the key is generated using a predictable PRNG instead of true randomness, it becomes breakable."
+    ]
   },
   running: {
     desc: "Book / Running Key Cipher: Uses a long passage from a book or text as a non-repeating polyalphabetic key.",
@@ -77,7 +122,12 @@ const cipherConfigs = {
     placeholder: "e.g., ITWASTHEBESTOFTIMESITWASTHEWORSTOFTIMES",
     defaultVal: "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG",
     hint: "Enter a long sentence or book excerpt (must be ≥ message length).",
-    showKey: true
+    showKey: true,
+    limitations: [
+      "Non-Random Key Language: Unlike a One-Time Pad, book text contains predictable English words and letter frequencies (high E, T, A, O).",
+      "Probable-Word Attack: Guessing common words in either the message or the book text simultaneously reveals both.",
+      "Book Identification Risk: If an attacker identifies the source book, the entire cipher collapses."
+    ]
   }
 };
 
@@ -91,6 +141,12 @@ function updateUI() {
   document.getElementById("keyHint").textContent = cfg.hint;
   document.getElementById("keyGroup").style.display = cfg.showKey ? "block" : "none";
   document.getElementById("outputBox").textContent = "Result will appear here...";
+  document.getElementById("freqSection").style.display = "none";
+
+  // Update limitations list
+  const limList = document.getElementById("limitationList");
+  limList.innerHTML = cfg.limitations.map((item) => `<li>${item}</li>`).join("");
+
   renderVisual();
 }
 
@@ -129,11 +185,46 @@ function renderVisual() {
   }
 }
 
+function renderFrequency(text) {
+  const freqSection = document.getElementById("freqSection");
+  const freqBars = document.getElementById("freqBars");
+  const clean = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  if (!clean || text.startsWith("Error:") || text.startsWith("Please enter")) {
+    freqSection.style.display = "none";
+    return;
+  }
+
+  const counts = {};
+  for (let ch of clean) {
+    counts[ch] = (counts[ch] || 0) + 1;
+  }
+
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const total = clean.length;
+
+  freqBars.innerHTML = sorted
+    .map(([ch, count]) => {
+      const pct = ((count / total) * 100).toFixed(1);
+      return `
+        <div class="freq-item">
+          <div class="freq-char">${ch}</div>
+          <div class="freq-bar-bg">
+            <div class="freq-bar-fill" style="width: ${pct}%;"></div>
+          </div>
+          <div class="freq-count">${count} (${pct}%)</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  freqSection.style.display = "block";
+}
+
 function mod(n, m) {
   return ((n % m) + m) % m;
 }
 
-// 1. Caesar & ROT13
 function caesarCipher(text, shift, decrypt) {
   const s = decrypt ? -shift : shift;
   return text.replace(/[a-zA-Z]/g, (c) => {
@@ -142,7 +233,6 @@ function caesarCipher(text, shift, decrypt) {
   });
 }
 
-// 2. Playfair
 function playfairCipher(text, key, decrypt) {
   const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "").replace(/J/g, "I");
   const seen = new Set();
@@ -167,10 +257,7 @@ function playfairCipher(text, key, decrypt) {
     while (i < cleanText.length) {
       let a = cleanText[i];
       let b = cleanText[i + 1];
-      if (!b) {
-        pairs.push([a, "X"]);
-        i++;
-      } else if (a === b) {
+      if (!b || a === b) {
         pairs.push([a, "X"]);
         i++;
       } else {
@@ -199,7 +286,6 @@ function playfairCipher(text, key, decrypt) {
   }).join(" ");
 }
 
-// 3. Vigenere, Vernam & Running Key
 function polyAlphaCipher(text, key, decrypt, strictLength = false) {
   const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "");
   const cleanLetters = text.replace(/[^a-zA-Z]/g, "");
@@ -218,7 +304,6 @@ function polyAlphaCipher(text, key, decrypt, strictLength = false) {
   });
 }
 
-// 4. Hill Cipher (2x2)
 function parseHillKey(key) {
   const nums = key.trim().split(/[\s,]+/).map(Number);
   if (nums.length === 4 && nums.every((n) => !isNaN(n))) return nums.map((n) => mod(n, 26));
@@ -267,7 +352,6 @@ function hillCipher(text, key, decrypt) {
   return res;
 }
 
-// 5. Rail Fence Cipher
 function railFenceCipher(text, rails, decrypt) {
   if (rails < 2 || rails > 15) return "Error: Rails must be between 2 and 15.";
   const clean = text.replace(/\s+/g, "");
@@ -301,7 +385,6 @@ function railFenceCipher(text, rails, decrypt) {
   }
 }
 
-// 6. Columnar Transposition
 function columnarCipher(text, key, decrypt) {
   const cleanKey = key.toUpperCase().replace(/[^A-Z]/g, "");
   if (!cleanKey) return "Error: Enter an alphabetic keyword.";
@@ -336,7 +419,6 @@ function columnarCipher(text, key, decrypt) {
   }
 }
 
-// 7. XOR Cipher
 function xorCipher(text, key, decrypt) {
   if (!key) return "Error: Enter a secret key.";
   if (!decrypt) {
@@ -399,11 +481,13 @@ function processCipher(mode) {
   }
 
   document.getElementById("outputBox").textContent = result;
+  renderFrequency(result);
 }
 
 function clearAll() {
   document.getElementById("textInput").value = "";
   document.getElementById("outputBox").textContent = "Result will appear here...";
+  document.getElementById("freqSection").style.display = "none";
 }
 
 // Initialize on page load
