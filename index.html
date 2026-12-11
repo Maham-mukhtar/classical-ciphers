@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Playfair 5x5 Cipher Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Playfair Cipher (Classic 5×5 Matrix)</h1>
+    <p>Information Security Project — Digraph Substitution & Cryptanalysis</p>
+    <p style="color: #38bdf8; font-weight: bold;">Submitted by: Maham Mukhtar | Roll No: 25021598-195</p>
+  </header>
+
+  <!-- Section 1: Interactive Tool -->
+  <section class="card">
+    <h2>1. Interactive 5×5 Playfair Tool</h2>
+    <input type="text" id="keyInput" placeholder="Enter Secret Key (e.g., MONARCHY)" oninput="renderMatrix()">
+    <textarea id="textInput" placeholder="Enter Plaintext or Ciphertext (A-Z letters only)..."></textarea>
+    
+    <div class="buttons">
+      <button onclick="runCipher('encrypt')">Encrypt</button>
+      <button onclick="runCipher('decrypt')">Decrypt</button>
+    </div>
+
+    <h3>Live 5×5 Key Matrix (I/J Merged)</h3>
+    <div id="matrixGrid" class="grid-5x5"></div>
+
+    <h3>Digraph Pairs & Output Result:</h3>
+    <div id="digraphBox" class="output">Pairs: —</div>
+    <div id="outputBox" class="output">Result will appear here...</div>
+  </section>
+
+  <!-- Section 2: Attack Simulator -->
+  <section class="card">
+    <h2>2. Cryptanalysis: Digraph Frequency Attack</h2>
+    <p>Playfair encrypts pairs of letters (600 possible digraphs). Attackers count the most frequent pairs in ciphertext and match them with common English digraphs (TH, HE, IN, ER).</p>
+    <button onclick="runFrequencyAttack()">Analyze Ciphertext Digraphs</button>
+    <div id="attackResult" class="output">Click button after encrypting a message to see frequency breakdown...</div>
+  </section>
+
+  <!-- Section 3: Theory & Viva Notes -->
+  <section class="grid-2">
+    <div class="card">
+      <h3>How It Works (5×5 Grid)</h3>
+      <p>1. Creates a 5×5 matrix from the keyword (merging I and J).<br>2. Splits text into pairs (digraphs), inserting 'X' between duplicate letters.<br>3. Applies Same Row (shift right), Same Column (shift down), or Rectangle (swap corners) rules.</p>
+    </div>
+    <div class="card">
+      <h3>Limitations & Drawbacks</h3>
+      <p>1. Only supports 25 letters (I/J ambiguity, no numbers).<br>2. Reversibility flaw: AB → XY means BA → YX.<br>3. A letter can never encrypt to itself.</p>
+    </div>
+    <div class="card">
+      <h3>Countermeasures</h3>
+      <p>Use Double Playfair (two grids), add random null characters/padding, or upgrade to modern block ciphers like AES-256 which hide statistical patterns.</p>
+    </div>
+    <div class="card">
+      <h3>Real-Life Applications</h3>
+      <p>Invented by Charles Wheatstone (1854) and promoted by Lord Playfair. Used heavily by British forces in WWI and Australian coastwatchers in WWII.</p>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
